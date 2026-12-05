@@ -8,8 +8,8 @@ import br.com.alc.ecommerce.checkout.infrastructure.cucumber.stepdefs.StepDefs;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.ContainerManager;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.factory.impl.ContainerFactoryImpl;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.util.ObjectMapperHelper;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
 import io.cucumber.java.*;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -36,7 +36,7 @@ public class SpringContextStepDefs extends StepDefs {
     @DefaultDataTableEntryTransformer
     @DefaultDataTableCellTransformer
     public Object defaultTransformer(Object value, Type type) {
-        final ObjectMapper objectMapper = ObjectMapperHelper.getInstance().copy();
+        final ObjectMapper objectMapper = ObjectMapperHelper.getInstance();
         final Object handledValue = handleEmptyValues(value);
         final JavaType javaType = objectMapper.constructType(type);
         return objectMapper.convertValue(handledValue, javaType);
