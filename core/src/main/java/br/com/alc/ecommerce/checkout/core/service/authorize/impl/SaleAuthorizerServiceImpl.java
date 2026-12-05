@@ -15,8 +15,12 @@ import br.com.alc.ecommerce.checkout.core.util.DateUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.math.BigInteger;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import static br.com.alc.ecommerce.checkout.core.util.ObjectMapperUtil.generateJson;
 
@@ -31,10 +35,10 @@ public final class SaleAuthorizerServiceImpl implements SaleAuthorizerService {
 
     @Override
     public AuthorizeSaleResponse execute(SaleRequest saleRequest) {
-        log.info("Incoming into SaleProcessorUseCaseImpl: {}", generateJson(saleRequest));
+        log.info("Incoming into SaleAuthorizerServiceImpl: {}", generateJson(saleRequest));
         AuthorizeSaleRequest authorizeSaleRequest = buildAuthorizeSaleRequest(saleRequest);
         AuthorizeSaleResponse authorizeSaleResponse = saleAuthorizerOutPort.execute(authorizeSaleRequest);
-        log.info("Outgoing from SaleProcessorUseCaseImpl: {}", generateJson(authorizeSaleResponse));
+        log.info("Outgoing from SaleAuthorizerServiceImpl: {}", generateJson(authorizeSaleResponse));
         return authorizeSaleResponse;
     }
 
@@ -91,14 +95,17 @@ public final class SaleAuthorizerServiceImpl implements SaleAuthorizerService {
     }
 
     private List<AuthorizeItem> buildAuthorizeItemList(List<ShoppingCartItem> items) {
+        Set<BigInteger> codes = items.stream()
+                .map(ShoppingCartItem::getCode)
+                .collect(Collectors.toSet());
+        Map<BigInteger, TaxResponse> taxesByCode = taxFinderOutPort.execute(codes);
         final AtomicInteger sequence = new AtomicInteger(1);
         return items.stream()
-                .map(i -> buildAuthorizeItem(i, sequence.getAndIncrement()))
+                .map(i -> buildAuthorizeItem(i, sequence.getAndIncrement(), taxesByCode.get(i.getCode())))
                 .toList();
     }
 
-    private AuthorizeItem buildAuthorizeItem(ShoppingCartItem item, int sequence) {
-        TaxResponse taxResponse = taxFinderOutPort.execute(item.getCode());
+    private AuthorizeItem buildAuthorizeItem(ShoppingCartItem item, int sequence, TaxResponse taxResponse) {
         return AuthorizeItem.builder()
                 .sequence(sequence)
                 .sku(item.getCode())

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -31,7 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @SuppressWarnings("java:S5786") // Public required for JUnit test suite
-@ExtendWith(SpringExtension.class)
+@ExtendWith(MockitoExtension.class)
 public class SaleAuthorizerServiceImplTest {
 
     private static final String EXPECTED_REQUEST = "AuthorizeSaleRequest(companyCode=001, storeCode=100, terminalNumber=105, nsu=98765432220250130134501, totalValue=105.04, date=2025-01-30T13:45:01, customer=AuthorizeCustomer(name=Martin Kauê Lopes, document=60778532402, documentType=CPF, phone=82992344475, email=martin_lopes@rafaelmarin.net, address=AuthorizeAddress(address=Rua Projetada 913, addressNumber=622, addressComplement=Apt 202, neighborhood=Antares, city=Maceió, state=AL, country=Brasil, zipCode=57048434)), items=[AuthorizeItem(sequence=1, sku=100231933559, amount=1, value=7.09, ivaCbsValue=1.06, ivaIbsValue=0.7), AuthorizeItem(sequence=2, sku=874631202305, amount=2, value=17.68, ivaCbsValue=2.65, ivaIbsValue=1.76), AuthorizeItem(sequence=3, sku=392084657819, amount=3, value=19.18, ivaCbsValue=2.87, ivaIbsValue=1.91)], payments=[AuthorizePayment(sequence=1, type=CREDIT, date=2025-01-30'T'13:45:01, authorizationCode=270606, cardNumber=3556777163651312, pixKey=null, value=100.0), AuthorizePayment(sequence=2, type=PIX, date=2025-01-30'T'13:45:01, authorizationCode=270607, cardNumber=null, pixKey=82992344475, value=5.04)])";
@@ -57,6 +57,7 @@ public class SaleAuthorizerServiceImplTest {
         AuthorizeSaleResponse expectedResponse = Instancio.create(AuthorizeSaleResponse.class);
 
         when(saleAuthorizerOutPortMock.execute(any(AuthorizeSaleRequest.class))).thenReturn(expectedResponse);
+        when(taxFinderOutPortMock.execute(anySet())).thenCallRealMethod();
         when(taxFinderOutPortMock.execute(saleRequest.getItems().get(0).getCode())).thenReturn(buildTaxResponse100231933559());
         when(taxFinderOutPortMock.execute(saleRequest.getItems().get(1).getCode())).thenReturn(buildTaxResponse874631202305());
         when(taxFinderOutPortMock.execute(saleRequest.getItems().get(2).getCode())).thenReturn(buildTaxResponse392084657819());
