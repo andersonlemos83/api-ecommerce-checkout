@@ -127,7 +127,7 @@ public class SaleProcessorUseCaseImplTest {
         SaleRequest saleRequest = Instancio.of(SaleRequest.class).set(Select.field("orderNumber"), "987654322").create();
 
         when(mostRecentSaleOrderFinderOutPortMock.execute(saleRequest.getOrderNumber())).thenReturn(Optional.empty());
-        doThrow(new RuntimeException("Validation Error")).when(saleValidatorServiceMock).execute(saleRequest);
+        doThrow(new IllegalArgumentException("Validation Error")).when(saleValidatorServiceMock).execute(saleRequest);
 
         saleProcessorUseCase.execute(saleRequest);
 

@@ -8,7 +8,9 @@ import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.cache.annotation.Cacheable;
+import br.com.alc.ecommerce.checkout.core.exception.DefaultOutPortException;
 import io.github.resilience4j.retry.Retry;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.stereotype.Component;
 
 import java.math.BigInteger;
@@ -31,7 +33,12 @@ public class TaxFinderOutPortImpl implements TaxFinderOutPort {
         log.debug("Incoming into TaxFinderOutPortImpl: {}", generateJson(code));
         return retry.executeSupplier(() -> {
             log.info("---> Request GET /findByCode: {}", code);
-            TaxResponseDto taxResponseDto = taxClient.findByCode(code);
+            TaxResponseDto taxResponseDto;
+            try {
+                taxResponseDto = taxClient.findByCode(code);
+            } catch (RestClientResponseException ex) {
+                throw new DefaultOutPortException(ex.getResponseBodyAsString(), ex);
+            }
             log.info("<--- Response GET /findByCode: {}", generateJson(taxResponseDto));
             log.info("Save cache {}:{} - {}", TAX_FINDER_CACHE, code, generateJson(taxResponseDto));
             TaxResponse taxResponse = modelMapper.map(taxResponseDto, TaxResponse.class);

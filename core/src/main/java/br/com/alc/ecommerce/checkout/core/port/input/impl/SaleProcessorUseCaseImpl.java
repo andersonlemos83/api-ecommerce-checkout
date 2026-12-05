@@ -4,6 +4,9 @@ import br.com.alc.ecommerce.checkout.core.domain.authorize.AuthorizeSaleResponse
 import br.com.alc.ecommerce.checkout.core.domain.callback.SaleCallbackRequest;
 import br.com.alc.ecommerce.checkout.core.domain.order.SaleOrder;
 import br.com.alc.ecommerce.checkout.core.domain.sale.SaleRequest;
+import br.com.alc.ecommerce.checkout.core.exception.DefaultOutPortException;
+import br.com.alc.ecommerce.checkout.core.exception.TotalItemValueMismatchException;
+import br.com.alc.ecommerce.checkout.core.exception.TotalPaymentValueMismatchException;
 import br.com.alc.ecommerce.checkout.core.port.input.SaleProcessorUseCase;
 import br.com.alc.ecommerce.checkout.core.port.output.MostRecentSaleOrderFinderOutPort;
 import br.com.alc.ecommerce.checkout.core.port.output.SaleCallbackIntegratorOutPort;
@@ -63,13 +66,16 @@ public final class SaleProcessorUseCaseImpl implements SaleProcessorUseCase {
             integrateSaleCallback(processedSaleOrder);
             log.info(OUTGOING_FROM_SALE_PROCESSOR_USE_CASE_IMPL, processedSaleOrder.getStatus(), generateJson(processedSaleOrder));
 
-        } catch (Exception exception) {
-            log.error("Error in the SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
+        } catch (TotalItemValueMismatchException | TotalPaymentValueMismatchException | IllegalArgumentException | DefaultOutPortException exception) {
+            log.error("Business or integration error in SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
             SaleOrder errorSaleOrder = SaleOrder.error(saleRequest, StringUtils.truncate(exception.getMessage(), 999), watchService.nowLocalDateTime());
             saleOrderInserterOutPort.execute(errorSaleOrder);
 
             integrateSaleCallback(errorSaleOrder);
             log.info(OUTGOING_FROM_SALE_PROCESSOR_USE_CASE_IMPL, errorSaleOrder.getStatus(), generateJson(errorSaleOrder));
+        } catch (Exception exception) {
+            log.error("Unexpected technical error in SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
+            throw exception;
         }
     }
 

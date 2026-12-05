@@ -4,9 +4,11 @@ import br.com.alc.ecommerce.checkout.infrastructure.cucumber.datatable.messaging
 import br.com.alc.ecommerce.checkout.infrastructure.helper.fixture.JsonFixture;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.manager.KafkaManager;
 import lombok.AllArgsConstructor;
+import org.awaitility.Awaitility;
 import org.springframework.stereotype.Component;
 
 import java.text.MessageFormat;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,11 +27,16 @@ public class MessagingVerifier {
 
     public void verify(MessagingDataTable messagingDataTable) {
         String expectedJson = getExpectedJson(messagingDataTable);
-        String returnedJson = getTopicJson(messagingDataTable);
-
         String errorMessage = MessageFormat.format("Expected message should be published in the topic {0}", messagingDataTable.getTopicName());
         assertNotNull(errorMessage, expectedJson);
-        assertEquals(errorMessage, expectedJson, returnedJson);
+
+        Awaitility.await()
+                .atMost(Duration.ofSeconds(10))
+                .pollInterval(Duration.ofMillis(200))
+                .untilAsserted(() -> {
+                    String returnedJson = getTopicJson(messagingDataTable);
+                    assertEquals(errorMessage, expectedJson, returnedJson);
+                });
     }
 
     public void verifyEmptyTopics(List<String> topics) {
