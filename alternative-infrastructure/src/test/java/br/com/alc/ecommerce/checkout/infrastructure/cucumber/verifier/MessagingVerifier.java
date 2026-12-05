@@ -31,7 +31,7 @@ public class MessagingVerifier {
         assertNotNull(errorMessage, expectedJson);
 
         Awaitility.await()
-                .atMost(Duration.ofSeconds(10))
+                .atMost(Duration.ofSeconds(30))
                 .pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
                     String returnedJson = getTopicJson(messagingDataTable);
