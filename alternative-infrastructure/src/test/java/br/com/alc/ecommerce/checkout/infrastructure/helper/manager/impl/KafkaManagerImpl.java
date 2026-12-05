@@ -15,7 +15,7 @@ import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -33,7 +33,7 @@ import static java.util.stream.Collectors.toMap;
 import static org.apache.kafka.clients.consumer.ConsumerConfig.*;
 import static org.springframework.kafka.support.serializer.ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS;
 import static org.springframework.kafka.support.serializer.ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS;
-import static org.springframework.kafka.support.serializer.JsonDeserializer.TRUSTED_PACKAGES;
+import static org.springframework.kafka.support.serializer.JacksonJsonDeserializer.TRUSTED_PACKAGES;
 
 @Log4j2
 @Component
@@ -151,7 +151,7 @@ public class KafkaManagerImpl implements KafkaManager {
         configs.put(KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         configs.put(VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         configs.put(KEY_DESERIALIZER_CLASS, StringDeserializer.class);
-        configs.put(VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
+        configs.put(VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
         configs.put(TRUSTED_PACKAGES, "*");
         configs.put(AUTO_OFFSET_RESET_CONFIG, "earliest");
         return configs;

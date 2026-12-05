@@ -65,10 +65,10 @@
             <scope>compile</scope>
         </dependency>
 
-        <!-- jackson - jackson-datatype-jsr310 -->
+        <!-- jackson 3 -->
         <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
             <scope>compile</scope>
         </dependency>
 

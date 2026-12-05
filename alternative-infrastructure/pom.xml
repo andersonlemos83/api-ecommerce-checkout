@@ -119,13 +119,6 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
-        <!-- spring-retry -->
-        <dependency>
-            <groupId>org.springframework.retry</groupId>
-            <artifactId>spring-retry</artifactId>
-            <version>2.0.11</version>
-        </dependency>
-
         <!-- spring-boot - processor -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

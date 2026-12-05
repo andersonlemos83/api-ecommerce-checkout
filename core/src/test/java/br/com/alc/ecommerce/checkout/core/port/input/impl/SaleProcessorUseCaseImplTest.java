@@ -19,7 +19,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
 import java.util.Optional;
 
 import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.*;
@@ -86,16 +85,16 @@ public class SaleProcessorUseCaseImplTest {
 
         saleProcessorUseCase.execute(saleRequest);
 
-        ArgumentCaptor<SaleOrder> saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
-        ArgumentCaptor<SaleCallbackRequest> callbackCaptor = ArgumentCaptor.forClass(SaleCallbackRequest.class);
+        var saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
+        var callbackCaptor = ArgumentCaptor.forClass(SaleCallbackRequest.class);
 
         verify(saleValidatorServiceMock).execute(saleRequest);
         verify(saleOrderInserterOutPortMock, times(2)).execute(saleOrderCaptor.capture());
         verify(saleAuthorizerServiceMock).execute(saleRequest);
         verify(saleCallbackIntegratorOutPortMock).execute(callbackCaptor.capture());
 
-        List<SaleOrder> savedOrders = saleOrderCaptor.getAllValues();
-        assertEquals(IN_PROCESSING, savedOrders.get(0).getStatus());
+        var savedOrders = saleOrderCaptor.getAllValues();
+        assertEquals(IN_PROCESSING, savedOrders.getFirst().getStatus());
         assertEquals(PROCESSED, savedOrders.get(1).getStatus());
         assertEquals("000000001", savedOrders.get(1).getInvoiceNumber());
         assertEquals(PROCESSED, callbackCaptor.getValue().getStatus());
@@ -112,14 +111,14 @@ public class SaleProcessorUseCaseImplTest {
 
         saleProcessorUseCase.execute(saleRequest);
 
-        ArgumentCaptor<SaleOrder> saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
+        var saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
         verify(saleValidatorServiceMock).execute(saleRequest);
         verify(saleOrderInserterOutPortMock, times(2)).execute(saleOrderCaptor.capture());
         verify(saleAuthorizerServiceMock).execute(saleRequest);
         verify(saleCallbackIntegratorOutPortMock).execute(any(SaleCallbackRequest.class));
 
-        List<SaleOrder> savedOrders = saleOrderCaptor.getAllValues();
-        assertEquals(IN_PROCESSING, savedOrders.get(0).getStatus());
+        var savedOrders = saleOrderCaptor.getAllValues();
+        assertEquals(IN_PROCESSING, savedOrders.getFirst().getStatus());
         assertEquals(PROCESSED, savedOrders.get(1).getStatus());
     }
 

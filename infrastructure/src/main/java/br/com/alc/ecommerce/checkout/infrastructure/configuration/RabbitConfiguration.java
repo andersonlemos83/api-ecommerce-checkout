@@ -4,7 +4,7 @@ import br.com.alc.ecommerce.checkout.core.util.ObjectMapperUtil;
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -30,7 +30,7 @@ public class RabbitConfiguration {
 
     @Bean
     public MessageConverter messageConverter() {
-        return new Jackson2JsonMessageConverter(ObjectMapperUtil.getInstance().copy().findAndRegisterModules());
+        return new JacksonJsonMessageConverter((tools.jackson.databind.json.JsonMapper) ObjectMapperUtil.getInstance());
     }
 
     @Bean
