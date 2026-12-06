@@ -15,7 +15,6 @@ public class ContainerManagerOracle extends AbstractContainerManager {
         OracleContainer container = new OracleContainer("gvenzl/oracle-xe:18.4.0-slim-faststart")
                 .withPassword("oracle") // SYSTEM
                 .withPrivilegedMode(true)
-                .withReuse(false)
                 .withCopyFileToContainer(MountableFile.forClasspathResource("schema.sql"), "/container-entrypoint-initdb.d/init.sql")
                 .usingSid();
         container.setPortBindings(singletonList(ORACLE_PORT + ":" + ORACLE_PORT));

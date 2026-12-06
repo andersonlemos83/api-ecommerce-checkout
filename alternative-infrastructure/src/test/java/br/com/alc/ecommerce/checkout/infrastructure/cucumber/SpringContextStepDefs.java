@@ -75,9 +75,4 @@ public class SpringContextStepDefs extends StepDefs {
         new ContainerFactoryImpl().getInstances().forEach(ContainerManager::restart);
         TimeUnit.MILLISECONDS.sleep(6000);
     }
-
-    @AfterAll
-    public static void finalizeContainers() {
-        new ContainerFactoryImpl().getInstances().forEach(ContainerManager::stop);
-    }
 }

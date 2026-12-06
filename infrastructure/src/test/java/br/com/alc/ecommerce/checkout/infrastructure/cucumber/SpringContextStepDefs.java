@@ -70,11 +70,9 @@ public class SpringContextStepDefs extends StepDefs {
 
     @BeforeAll
     public static void initializeContainers() {
-        new ContainerFactoryImpl().getInstances().forEach(ContainerManager::start);
-    }
-
-    @AfterAll
-    public static void finalizeContainers() {
-        new ContainerFactoryImpl().getInstances().forEach(ContainerManager::stop);
+        var futures = new ContainerFactoryImpl().getInstances().stream()
+                .map(c -> java.util.concurrent.CompletableFuture.runAsync(c::start))
+                .toArray(java.util.concurrent.CompletableFuture[]::new);
+        java.util.concurrent.CompletableFuture.allOf(futures).join();
     }
 }

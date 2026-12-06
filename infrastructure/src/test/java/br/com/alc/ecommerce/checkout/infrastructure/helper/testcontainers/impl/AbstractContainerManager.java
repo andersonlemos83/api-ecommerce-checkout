@@ -15,7 +15,7 @@ public abstract class AbstractContainerManager implements ContainerManager {
     private final GenericContainer container;
 
     public AbstractContainerManager() {
-        this.container = createContainer();
+        this.container = createContainer().withReuse(true);
     }
 
     protected abstract GenericContainer createContainer();
