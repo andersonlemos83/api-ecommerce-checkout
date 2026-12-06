@@ -7,19 +7,20 @@ import br.com.alc.ecommerce.checkout.infrastructure.config.WireMockConfig;
 import br.com.alc.ecommerce.checkout.infrastructure.cucumber.stepdefs.StepDefs;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.factory.impl.ContainerFactoryImpl;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.util.ObjectMapperHelper;
-import tools.jackson.databind.JavaType;
-import tools.jackson.databind.ObjectMapper;
 import io.cucumber.java.*;
 import io.cucumber.spring.CucumberContextConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.web.WebAppConfiguration;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
 
 import java.lang.reflect.Type;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @WebAppConfiguration
 @ActiveProfiles("test")
@@ -70,8 +71,8 @@ public class SpringContextStepDefs extends StepDefs {
     @BeforeAll
     public static void initializeContainers() {
         var futures = new ContainerFactoryImpl().getInstances().stream()
-                .map(c -> java.util.concurrent.CompletableFuture.runAsync(c::start))
-                .toArray(java.util.concurrent.CompletableFuture[]::new);
-        java.util.concurrent.CompletableFuture.allOf(futures).join();
+                .map(c -> CompletableFuture.runAsync(c::start))
+                .toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(futures).join();
     }
 }
