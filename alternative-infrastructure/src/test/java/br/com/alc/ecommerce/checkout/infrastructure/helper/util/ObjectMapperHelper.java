@@ -41,7 +41,7 @@ public final class ObjectMapperHelper {
     public static String generateJson(Object objeto) {
         try {
             return objectMapper.writeValueAsString(objeto);
-        } catch (Exception exception) {
+        } catch (Exception _) {
             return "";
         }
     }

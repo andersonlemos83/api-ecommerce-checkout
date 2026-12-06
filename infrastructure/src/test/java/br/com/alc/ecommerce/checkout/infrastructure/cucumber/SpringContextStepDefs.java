@@ -5,7 +5,6 @@ import br.com.alc.ecommerce.checkout.infrastructure.config.EcommerceCheckoutInfr
 import br.com.alc.ecommerce.checkout.infrastructure.config.RabbitConfig;
 import br.com.alc.ecommerce.checkout.infrastructure.config.WireMockConfig;
 import br.com.alc.ecommerce.checkout.infrastructure.cucumber.stepdefs.StepDefs;
-import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.ContainerManager;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.factory.impl.ContainerFactoryImpl;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.util.ObjectMapperHelper;
 import tools.jackson.databind.JavaType;
