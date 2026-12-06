@@ -3,12 +3,12 @@ spring:
     host: localhost
     port: 5672
     username: ecommerce-checkout
-    password: ecommerce-checkout
+    password: ${RABBITMQ_PASSWORD:}
     virtual-host: ecommerce-checkout
   datasource:
     url: jdbc:oracle:thin:@//localhost:1521/ORCL
     username: ECOMMERCE_CHECKOUT_OWNER
-    password: ECOMMERCE_CHECKOUT_OWNER
+    password: ${DATASOURCE_PASSWORD:}
   jpa:
     show-sql: true
   data:

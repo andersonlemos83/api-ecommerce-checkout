@@ -57,12 +57,12 @@ public class KafkaManagerImpl implements KafkaManager {
 
     @Override
     public void disableAllListeners() {
-        kafkaListenerEndpointRegistry.getAllListenerContainers().stream().forEach(MessageListenerContainer::stop);
+        kafkaListenerEndpointRegistry.getAllListenerContainers().forEach(MessageListenerContainer::stop);
     }
 
     @Override
     public void enableAllListeners() {
-        kafkaListenerEndpointRegistry.getAllListenerContainers().stream().forEach(MessageListenerContainer::start);
+        kafkaListenerEndpointRegistry.getAllListenerContainers().forEach(MessageListenerContainer::start);
     }
 
     @Override
