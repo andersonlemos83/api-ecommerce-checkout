@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @SuppressWarnings("java:S5786") // Public required for JUnit test suite
@@ -141,5 +142,19 @@ public class SaleProcessorUseCaseImplTest {
         assertEquals(ERROR, saleOrderCaptor.getValue().getStatus());
         assertEquals("Validation Error", saleOrderCaptor.getValue().getErrorReason());
         assertEquals(ERROR, callbackCaptor.getValue().getStatus());
+    }
+
+    @Test
+    void givenAnUnexpectedTechnicalErrorWhenExecutingTheSaleProcessorUseCaseThenShouldRethrowException() {
+        SaleRequest saleRequest = Instancio.of(SaleRequest.class).set(Select.field("orderNumber"), "987654322").create();
+
+        when(mostRecentSaleOrderFinderOutPortMock.execute(saleRequest.getOrderNumber())).thenReturn(Optional.empty());
+        when(saleAuthorizerServiceMock.execute(saleRequest)).thenThrow(new RuntimeException("Unexpected error"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> saleProcessorUseCase.execute(saleRequest));
+
+        assertEquals("Unexpected error", exception.getMessage());
+        verify(saleOrderInserterOutPortMock, times(1)).execute(any(SaleOrder.class));
+        verifyNoInteractions(saleCallbackIntegratorOutPortMock);
     }
 }

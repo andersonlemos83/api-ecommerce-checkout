@@ -27,7 +27,7 @@ jobs:
       - name: Unit And Acceptance Tests
         run: |
           for i in {1..3}; do
-            mvn -U -B -V clean test -DargLine="-Xms512M -Xmx2G -Xss4M" -Dmaven.test.redirectTestOutputToFile=true --quiet && exit 0
+            mvn -U -B -V clean test -Dmaven.test.redirectTestOutputToFile=true --quiet && exit 0
             echo "Attempt $i failed. Retrying in 5s..."
             sleep 5
           done
@@ -95,7 +95,7 @@ jobs:
       - name: Login on Docker Hub
         run: echo "${{ secrets.DOCKER_HUB_TOKEN }}" | docker login -u "${{ secrets.DOCKER_HUB_USERNAME }}" --password-stdin
       - name: Build Docker Image
-        run: mvn -U -B package -Pdocker-build -Dmaven.test.skip=true -DargLine="-Xms512M -Xmx2G -Xss4M"
+        run: mvn -U -B package -Pdocker-build -Dmaven.test.skip=true
       - name: Push to Docker Hub
         run: docker image ls --format "{{.Repository}}:{{.Tag}}" | grep "${{ secrets.DOCKER_HUB_USERNAME }}" | xargs -L1 docker push
       - name: Logout on Docker Hub

@@ -422,7 +422,7 @@
                     </includes>
                     <runOrder>alphabetical</runOrder>
                     <useSystemClassLoader>false</useSystemClassLoader>
-                    <argLine>${surefireJacocoAgent}</argLine>
+                    <argLine>${surefireJacocoAgent} -Xms512M -Xmx2G -Xss4M</argLine>
                 </configuration>
             </plugin>
 

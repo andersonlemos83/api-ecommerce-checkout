@@ -26,6 +26,6 @@ public class ContainerManagerKafka extends AbstractContainerManager {
 
     @Override
     public void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.kafka.bootstrap-servers", () -> ((ConfluentKafkaContainer) getInstance()).getBootstrapServers());
+        registry.add("spring.kafka.bootstrap-servers", ((ConfluentKafkaContainer) getInstance())::getBootstrapServers);
     }
 }

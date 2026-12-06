@@ -27,6 +27,6 @@ public class ContainerManagerPostgres extends AbstractContainerManager {
 
     @Override
     public void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> ((PostgreSQLContainer<?>) getInstance()).getJdbcUrl());
+        registry.add("spring.datasource.url", ((PostgreSQLContainer<?>) getInstance())::getJdbcUrl);
     }
 }
