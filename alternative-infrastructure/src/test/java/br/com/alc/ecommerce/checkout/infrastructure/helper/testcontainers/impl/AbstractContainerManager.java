@@ -33,6 +33,7 @@ public abstract class AbstractContainerManager implements ContainerManager {
             } catch (Exception exception) {
                 log.error("Error starting the {}: {}", createContainerName(), exception.getMessage(), exception);
                 stop();
+                throw new IllegalStateException("Could not start the " + createContainerName() + " container", exception);
             }
         }
     }
