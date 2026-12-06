@@ -37,8 +37,8 @@ The main concepts and technologies I want to validate include:
 
 ## Main Technologies and Tools Used
 
-- **Language**: Java 21 LTS, Gherkin (for BDD with Cucumber)
-- **Framework**: Spring Boot 3.1.4 (Web, Undertow, Validation, Data JPA, AMQP, Data Redis, Actuator, among others)
+- **Language**: Java 25 LTS, Gherkin (for BDD with Cucumber)
+- **Framework**: Spring Boot 4.1.4 (Web, Undertow, Validation, Data JPA, AMQP, Data Redis, Actuator, among others)
 - **Messaging and Asynchronous Processing**: RabbitMQ and Kafka
 - **Unit and Acceptance Testing**: JUnit 5, Mockito, Cucumber, WireMock, Testcontainers and Instancio
 - **Database**: Oracle and PostgreSQL (with Hibernate and HikariCP)
@@ -99,7 +99,7 @@ Currently, the following infrastructure modules have been implemented:
 
 ## Requirements
 
-- Java JDK 21
+- Java JDK 25
 - Maven 3.6.2 or higher
 - Docker (Necessary for Testcontainer and to run the application locally)
 

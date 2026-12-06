@@ -1,28 +1,27 @@
 package br.com.alc.ecommerce.checkout.core.util;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.log4j.Log4j2;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.TimeZone;
 
-import static com.fasterxml.jackson.databind.DeserializationFeature.*;
-import static com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.DeserializationFeature.*;
 
 @Log4j2
 public final class ObjectMapperUtil {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper();
-
-    static {
-        objectMapper.setTimeZone(TimeZone.getDefault());
-        objectMapper.disable(WRITE_DATES_AS_TIMESTAMPS);
-        objectMapper.disable(ACCEPT_FLOAT_AS_INT);
-        objectMapper.disable(FAIL_ON_UNKNOWN_PROPERTIES);
-        objectMapper.disable(FAIL_ON_MISSING_CREATOR_PROPERTIES);
-        objectMapper.enable(ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
-        objectMapper.registerModule(new JavaTimeModule());
-    }
+    private static final ObjectMapper objectMapper = JsonMapper.builder()
+            .defaultTimeZone(TimeZone.getDefault())
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .disable(ACCEPT_FLOAT_AS_INT)
+            .disable(FAIL_ON_UNKNOWN_PROPERTIES)
+            .disable(FAIL_ON_MISSING_CREATOR_PROPERTIES)
+            .enable(ACCEPT_EMPTY_STRING_AS_NULL_OBJECT)
+            .enable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+            .build();
 
     private ObjectMapperUtil() {
     }

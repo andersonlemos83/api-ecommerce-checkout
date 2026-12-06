@@ -11,7 +11,7 @@ import org.springframework.amqp.core.MessageBuilder;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.rabbit.listener.MessageListenerContainer;
+import org.springframework.amqp.core.MessageListenerContainer;
 import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.stereotype.Component;
@@ -145,7 +145,7 @@ public class RabbitMqManagerImpl implements RabbitMqManager {
     }
 
     public Integer getMessageCount(String queueName) {
-        return (Integer) rabbitAdmin.getQueueProperties(queueName).get("QUEUE_MESSAGE_COUNT");
+        return ((Number) rabbitAdmin.getQueueProperties(queueName).get("QUEUE_MESSAGE_COUNT")).intValue();
     }
 
     private Function<Message, String> gerarJsonMessageFunction() {

@@ -8,11 +8,12 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,9 +23,10 @@ import static org.apache.kafka.clients.producer.ProducerConfig.KEY_SERIALIZER_CL
 import static org.apache.kafka.clients.producer.ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG;
 import static org.springframework.kafka.support.serializer.ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS;
 import static org.springframework.kafka.support.serializer.ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS;
-import static org.springframework.kafka.support.serializer.JsonDeserializer.TRUSTED_PACKAGES;
-import static org.springframework.kafka.support.serializer.JsonSerializer.ADD_TYPE_INFO_HEADERS;
+import static org.springframework.kafka.support.serializer.JacksonJsonDeserializer.TRUSTED_PACKAGES;
+import static org.springframework.kafka.support.serializer.JacksonJsonSerializer.ADD_TYPE_INFO_HEADERS;
 
+@EnableKafka
 @Configuration
 public class KafkaConfiguration {
 
@@ -45,7 +47,7 @@ public class KafkaConfiguration {
         configs.put(ADD_TYPE_INFO_HEADERS, true);
         configs.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         configs.put(KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configs.put(VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        configs.put(VALUE_SERIALIZER_CLASS_CONFIG, JacksonJsonSerializer.class);
         return new DefaultKafkaProducerFactory<>(configs);
     }
 
@@ -62,7 +64,7 @@ public class KafkaConfiguration {
         configs.put(KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         configs.put(VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         configs.put(KEY_DESERIALIZER_CLASS, StringDeserializer.class);
-        configs.put(VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
+        configs.put(VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
         configs.put(TRUSTED_PACKAGES, "*");
         return new DefaultKafkaConsumerFactory<>(configs);
     }

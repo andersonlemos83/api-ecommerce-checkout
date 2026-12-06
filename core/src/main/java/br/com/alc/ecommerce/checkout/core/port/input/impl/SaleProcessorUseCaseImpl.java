@@ -4,6 +4,9 @@ import br.com.alc.ecommerce.checkout.core.domain.authorize.AuthorizeSaleResponse
 import br.com.alc.ecommerce.checkout.core.domain.callback.SaleCallbackRequest;
 import br.com.alc.ecommerce.checkout.core.domain.order.SaleOrder;
 import br.com.alc.ecommerce.checkout.core.domain.sale.SaleRequest;
+import br.com.alc.ecommerce.checkout.core.exception.DefaultOutPortException;
+import br.com.alc.ecommerce.checkout.core.exception.TotalItemValueMismatchException;
+import br.com.alc.ecommerce.checkout.core.exception.TotalPaymentValueMismatchException;
 import br.com.alc.ecommerce.checkout.core.port.input.SaleProcessorUseCase;
 import br.com.alc.ecommerce.checkout.core.port.output.MostRecentSaleOrderFinderOutPort;
 import br.com.alc.ecommerce.checkout.core.port.output.SaleCallbackIntegratorOutPort;
@@ -17,7 +20,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Optional;
 
-import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.*;
 import static br.com.alc.ecommerce.checkout.core.util.ObjectMapperUtil.generateJson;
 import static org.apache.commons.lang3.exception.ExceptionUtils.getMessage;
 
@@ -53,64 +55,28 @@ public final class SaleProcessorUseCaseImpl implements SaleProcessorUseCase {
         try {
             saleValidatorService.execute(saleRequest);
 
-            SaleOrder processingSaleOrdersaleOrder = buildProcessingSaleOrder(saleRequest);
-            saleOrderInserterOutPort.execute(processingSaleOrdersaleOrder);
+            SaleOrder processingSaleOrder = SaleOrder.inProcessing(saleRequest, watchService.nowLocalDateTime());
+            saleOrderInserterOutPort.execute(processingSaleOrder);
 
             AuthorizeSaleResponse authorizeSaleResponse = saleAuthorizerService.execute(saleRequest);
 
-            SaleOrder processedSaleOrder = buildProcessedSaleOrder(saleRequest, authorizeSaleResponse);
+            SaleOrder processedSaleOrder = SaleOrder.processed(saleRequest, authorizeSaleResponse, watchService.nowLocalDateTime());
             saleOrderInserterOutPort.execute(processedSaleOrder);
 
             integrateSaleCallback(processedSaleOrder);
             log.info(OUTGOING_FROM_SALE_PROCESSOR_USE_CASE_IMPL, processedSaleOrder.getStatus(), generateJson(processedSaleOrder));
 
-        } catch (Exception exception) {
-            log.error("Error in the SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
-            SaleOrder errorSaleOrder = buildErrorSaleOrder(saleRequest, exception);
+        } catch (TotalItemValueMismatchException | TotalPaymentValueMismatchException | IllegalArgumentException | DefaultOutPortException exception) {
+            log.error("Business or integration error in SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
+            SaleOrder errorSaleOrder = SaleOrder.error(saleRequest, StringUtils.truncate(exception.getMessage(), 999), watchService.nowLocalDateTime());
             saleOrderInserterOutPort.execute(errorSaleOrder);
 
             integrateSaleCallback(errorSaleOrder);
             log.info(OUTGOING_FROM_SALE_PROCESSOR_USE_CASE_IMPL, errorSaleOrder.getStatus(), generateJson(errorSaleOrder));
+        } catch (Exception exception) {
+            log.error("Unexpected technical error in SaleProcessorUseCaseImpl: {}", getMessage(exception), exception);
+            throw exception;
         }
-    }
-
-    private SaleOrder buildProcessingSaleOrder(SaleRequest saleRequest) {
-        SaleOrder.SaleOrderBuilder saleOrderBuilder = buildSaleOrder(saleRequest);
-        return saleOrderBuilder
-                .status(IN_PROCESSING)
-                .build();
-    }
-
-    private SaleOrder buildErrorSaleOrder(SaleRequest saleRequest, Exception exception) {
-        SaleOrder.SaleOrderBuilder saleOrderBuilder = buildSaleOrder(saleRequest);
-        return saleOrderBuilder
-                .status(ERROR)
-                .errorReason(StringUtils.truncate(exception.getMessage(), 999))
-                .build();
-    }
-
-    private SaleOrder buildProcessedSaleOrder(SaleRequest saleRequest, AuthorizeSaleResponse authorizeSaleResponse) {
-        SaleOrder.SaleOrderBuilder saleOrderBuilder = buildSaleOrder(saleRequest);
-        return saleOrderBuilder
-                .invoiceKey(authorizeSaleResponse.getInvoiceKey())
-                .invoiceNumber(authorizeSaleResponse.getInvoiceNumber())
-                .issuanceDate(authorizeSaleResponse.getIssuanceDate())
-                .invoiceBase64(authorizeSaleResponse.getInvoiceBase64())
-                .status(PROCESSED)
-                .build();
-    }
-
-    private SaleOrder.SaleOrderBuilder buildSaleOrder(SaleRequest saleRequest) {
-        return SaleOrder.builder()
-                .channelCode(saleRequest.getChannelCode())
-                .companyCode(saleRequest.getCompanyCode())
-                .storeCode(saleRequest.getStoreCode())
-                .pos(saleRequest.getPos())
-                .orderNumber(saleRequest.getOrderNumber())
-                .totalValue(saleRequest.getTotalValue())
-                .freightValue(saleRequest.getFreightValue())
-                .createdDate(watchService.nowLocalDateTime())
-                .updatedDate(watchService.nowLocalDateTime());
     }
 
     private void integrateSaleCallback(SaleOrder saleOrder) {

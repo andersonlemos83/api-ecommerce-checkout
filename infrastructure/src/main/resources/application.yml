@@ -9,6 +9,9 @@ logging:
       web: WARN
 
 spring:
+  threads:
+    virtual:
+      enabled: true
   application:
     name: api-ecommerce-checkout
   messages:
