@@ -1,5 +1,6 @@
 package br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.impl;
 
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.OracleContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -7,8 +8,6 @@ import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.MountableFile;
 
 import java.time.Duration;
-
-import static java.util.Collections.singletonList;
 
 public class ContainerManagerOracle extends AbstractContainerManager {
 
@@ -26,7 +25,6 @@ public class ContainerManagerOracle extends AbstractContainerManager {
                         .withStrategy(Wait.forListeningPort())
                         .withStrategy(Wait.forLogMessage(".*DATABASE IS READY TO USE!.*\\n", 1))
                         .withStartupTimeout(Duration.ofMinutes(3)));
-        container.setPortBindings(singletonList(ORACLE_PORT + ":" + ORACLE_PORT));
         container.withExposedPorts(ORACLE_PORT);
         return container;
     }
@@ -34,5 +32,10 @@ public class ContainerManagerOracle extends AbstractContainerManager {
     @Override
     protected String createContainerName() {
         return "Oracle";
+    }
+
+    @Override
+    public void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> "jdbc:oracle:thin:@//" + getInstance().getHost() + ":" + getInstance().getMappedPort(ORACLE_PORT) + "/XEPDB1");
     }
 }

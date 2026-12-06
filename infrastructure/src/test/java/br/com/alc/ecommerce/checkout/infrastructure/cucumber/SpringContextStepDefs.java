@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.web.WebAppConfiguration;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
@@ -29,6 +31,16 @@ import java.util.concurrent.CompletableFuture;
 @SpringBootTest(classes = EcommerceCheckoutInfrastructureApplication.class)
 @ContextConfiguration(classes = {EcommerceCheckoutInfrastructureApplication.class, EcommerceCheckoutInfrastructureConfig.class, RabbitConfig.class, WireMockConfig.class})
 public class SpringContextStepDefs extends StepDefs {
+
+    @DynamicPropertySource
+    static void containerProperties(DynamicPropertyRegistry registry) {
+        var managers = new ContainerFactoryImpl().getInstances();
+        var futures = managers.stream()
+                .map(c -> CompletableFuture.runAsync(c::start))
+                .toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(futures).join();
+        managers.forEach(c -> c.registerProperties(registry));
+    }
 
     @DefaultParameterTransformer
     @DefaultDataTableEntryTransformer
@@ -66,13 +78,5 @@ public class SpringContextStepDefs extends StepDefs {
     @Override
     public void initializeContext() {
         super.initializeContext();
-    }
-
-    @BeforeAll
-    public static void initializeContainers() {
-        var futures = new ContainerFactoryImpl().getInstances().stream()
-                .map(c -> CompletableFuture.runAsync(c::start))
-                .toArray(CompletableFuture[]::new);
-        CompletableFuture.allOf(futures).join();
     }
 }

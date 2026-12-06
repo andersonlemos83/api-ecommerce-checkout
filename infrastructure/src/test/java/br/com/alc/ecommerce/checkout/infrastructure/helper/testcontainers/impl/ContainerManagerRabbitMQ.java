@@ -2,6 +2,7 @@ package br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.impl;
 
 import lombok.SneakyThrows;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.Container;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.RabbitMQContainer;
@@ -30,7 +31,6 @@ public class ContainerManagerRabbitMQ extends AbstractContainerManager {
     @Override
     protected GenericContainer createContainer() {
         RabbitMQContainer container = new RabbitMQContainer("rabbitmq:3.7.25-management-alpine");
-        container.setPortBindings(asList(SERVICE_PORT + ":" + SERVICE_PORT, MANAGEMENT_PORT + ":" + MANAGEMENT_PORT));
         container.withExposedPorts(SERVICE_PORT, MANAGEMENT_PORT);
         return container;
     }
@@ -38,6 +38,12 @@ public class ContainerManagerRabbitMQ extends AbstractContainerManager {
     @Override
     protected String createContainerName() {
         return "RabbitMQ";
+    }
+
+    @Override
+    public void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.rabbitmq.host", getInstance()::getHost);
+        registry.add("spring.rabbitmq.port", () -> getInstance().getMappedPort(SERVICE_PORT));
     }
 
     @SneakyThrows
