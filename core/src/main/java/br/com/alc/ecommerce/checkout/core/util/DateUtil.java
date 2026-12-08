@@ -5,16 +5,17 @@ import java.time.format.DateTimeFormatter;
 
 public final class DateUtil {
 
+    private static final DateTimeFormatter ISO_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final DateTimeFormatter SEQUENCE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
     private DateUtil() {
     }
 
     public static String format(LocalDateTime date) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-        return date.format(formatter);
+        return date.format(ISO_FORMATTER);
     }
 
     public static String createSequence(LocalDateTime date) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-        return date.format(formatter);
+        return date.format(SEQUENCE_FORMATTER);
     }
 }

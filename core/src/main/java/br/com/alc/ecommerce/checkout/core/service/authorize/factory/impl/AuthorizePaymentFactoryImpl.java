@@ -20,22 +20,15 @@ public final class AuthorizePaymentFactoryImpl implements AuthorizePaymentFactor
     }
 
     private AuthorizePayment buildAuthorizePayment(Payment payment, int sequence) {
-        if (payment.isCredit() || payment.isDebit()) {
-            AuthorizePayment.AuthorizePaymentBuilder authorizePaymentBuilder = buildAuthorizePaymentBuilder(payment, sequence);
-            return authorizePaymentBuilder.cardNumber(payment.getCardNumber()).build();
+        if (payment.getPaymentMethod() == null) {
+            throw new IllegalArgumentException("Método de pagamento não suportado: null");
         }
-
-        if (payment.isCash()) {
-            AuthorizePayment.AuthorizePaymentBuilder authorizePaymentBuilder = buildAuthorizePaymentBuilder(payment, sequence);
-            return authorizePaymentBuilder.build();
-        }
-
-        if (payment.isPix()) {
-            AuthorizePayment.AuthorizePaymentBuilder authorizePaymentBuilder = buildAuthorizePaymentBuilder(payment, sequence);
-            return authorizePaymentBuilder.pixKey(payment.getPixKey()).build();
-        }
-
-        throw new IllegalArgumentException("Método de pagamento não suportado: " + payment.getPaymentMethod());
+        AuthorizePayment.AuthorizePaymentBuilder builder = buildAuthorizePaymentBuilder(payment, sequence);
+        return switch (payment.getPaymentMethod()) {
+            case CREDIT, DEBIT -> builder.cardNumber(payment.getCardNumber()).build();
+            case CASH -> builder.build();
+            case PIX -> builder.pixKey(payment.getPixKey()).build();
+        };
     }
 
     private AuthorizePayment.AuthorizePaymentBuilder buildAuthorizePaymentBuilder(Payment payment, int sequence) {

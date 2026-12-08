@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/ecommerce_db
     username: ecommerce_user
-    password: ecommerce_user
+    password: ${DATASOURCE_PASSWORD:}
   jpa:
     show-sql: true
   data:

@@ -15,7 +15,7 @@ public abstract class AbstractContainerManager implements ContainerManager {
     private final GenericContainer container;
 
     public AbstractContainerManager() {
-        this.container = createContainer();
+        this.container = createContainer().withReuse(true);
     }
 
     protected abstract GenericContainer createContainer();
@@ -33,6 +33,7 @@ public abstract class AbstractContainerManager implements ContainerManager {
             } catch (Exception exception) {
                 log.error("Error starting the {}: {}", createContainerName(), exception.getMessage(), exception);
                 stop();
+                throw new IllegalStateException("Could not start the " + createContainerName() + " container", exception);
             }
         }
     }

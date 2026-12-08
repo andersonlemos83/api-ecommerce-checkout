@@ -14,17 +14,20 @@ import org.instancio.Instancio;
 import org.instancio.Select;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
 import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @SuppressWarnings("java:S5786") // Public required for JUnit test suite
-@ExtendWith(SpringExtension.class)
+@ExtendWith(MockitoExtension.class)
 public class SaleProcessorUseCaseImplTest {
 
     @InjectMocks
@@ -83,10 +86,19 @@ public class SaleProcessorUseCaseImplTest {
 
         saleProcessorUseCase.execute(saleRequest);
 
+        var saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
+        var callbackCaptor = ArgumentCaptor.forClass(SaleCallbackRequest.class);
+
         verify(saleValidatorServiceMock).execute(saleRequest);
-        verify(saleOrderInserterOutPortMock, times(2)).execute(any(SaleOrder.class));
-        verify(saleAuthorizerServiceMock).execute(any(SaleRequest.class));
-        verify(saleCallbackIntegratorOutPortMock).execute(any(SaleCallbackRequest.class));
+        verify(saleOrderInserterOutPortMock, times(2)).execute(saleOrderCaptor.capture());
+        verify(saleAuthorizerServiceMock).execute(saleRequest);
+        verify(saleCallbackIntegratorOutPortMock).execute(callbackCaptor.capture());
+
+        var savedOrders = saleOrderCaptor.getAllValues();
+        assertEquals(IN_PROCESSING, savedOrders.getFirst().getStatus());
+        assertEquals(PROCESSED, savedOrders.get(1).getStatus());
+        assertEquals("000000001", savedOrders.get(1).getInvoiceNumber());
+        assertEquals(PROCESSED, callbackCaptor.getValue().getStatus());
     }
 
     @Test
@@ -100,10 +112,15 @@ public class SaleProcessorUseCaseImplTest {
 
         saleProcessorUseCase.execute(saleRequest);
 
+        var saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
         verify(saleValidatorServiceMock).execute(saleRequest);
-        verify(saleOrderInserterOutPortMock, times(2)).execute(any(SaleOrder.class));
-        verify(saleAuthorizerServiceMock).execute(any(SaleRequest.class));
+        verify(saleOrderInserterOutPortMock, times(2)).execute(saleOrderCaptor.capture());
+        verify(saleAuthorizerServiceMock).execute(saleRequest);
         verify(saleCallbackIntegratorOutPortMock).execute(any(SaleCallbackRequest.class));
+
+        var savedOrders = saleOrderCaptor.getAllValues();
+        assertEquals(IN_PROCESSING, savedOrders.getFirst().getStatus());
+        assertEquals(PROCESSED, savedOrders.get(1).getStatus());
     }
 
     @Test
@@ -111,12 +128,33 @@ public class SaleProcessorUseCaseImplTest {
         SaleRequest saleRequest = Instancio.of(SaleRequest.class).set(Select.field("orderNumber"), "987654322").create();
 
         when(mostRecentSaleOrderFinderOutPortMock.execute(saleRequest.getOrderNumber())).thenReturn(Optional.empty());
-        doThrow(new RuntimeException("Validation Error")).when(saleValidatorServiceMock).execute(saleRequest);
+        doThrow(new IllegalArgumentException("Validation Error")).when(saleValidatorServiceMock).execute(saleRequest);
 
         saleProcessorUseCase.execute(saleRequest);
 
-        verify(saleOrderInserterOutPortMock).execute(any(SaleOrder.class));
-        verify(saleCallbackIntegratorOutPortMock).execute(any(SaleCallbackRequest.class));
+        ArgumentCaptor<SaleOrder> saleOrderCaptor = ArgumentCaptor.forClass(SaleOrder.class);
+        ArgumentCaptor<SaleCallbackRequest> callbackCaptor = ArgumentCaptor.forClass(SaleCallbackRequest.class);
+
+        verify(saleOrderInserterOutPortMock).execute(saleOrderCaptor.capture());
+        verify(saleCallbackIntegratorOutPortMock).execute(callbackCaptor.capture());
         verifyNoInteractions(saleAuthorizerServiceMock);
+
+        assertEquals(ERROR, saleOrderCaptor.getValue().getStatus());
+        assertEquals("Validation Error", saleOrderCaptor.getValue().getErrorReason());
+        assertEquals(ERROR, callbackCaptor.getValue().getStatus());
+    }
+
+    @Test
+    void givenAnUnexpectedTechnicalErrorWhenExecutingTheSaleProcessorUseCaseThenShouldRethrowException() {
+        SaleRequest saleRequest = Instancio.of(SaleRequest.class).set(Select.field("orderNumber"), "987654322").create();
+
+        when(mostRecentSaleOrderFinderOutPortMock.execute(saleRequest.getOrderNumber())).thenReturn(Optional.empty());
+        when(saleAuthorizerServiceMock.execute(saleRequest)).thenThrow(new RuntimeException("Unexpected error"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> saleProcessorUseCase.execute(saleRequest));
+
+        assertEquals("Unexpected error", exception.getMessage());
+        verify(saleOrderInserterOutPortMock, times(1)).execute(any(SaleOrder.class));
+        verifyNoInteractions(saleCallbackIntegratorOutPortMock);
     }
 }

@@ -1,5 +1,7 @@
 package br.com.alc.ecommerce.checkout.core.domain.order;
 
+import br.com.alc.ecommerce.checkout.core.domain.authorize.AuthorizeSaleResponse;
+import br.com.alc.ecommerce.checkout.core.domain.sale.SaleRequest;
 import br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus;
 import lombok.*;
 
@@ -7,8 +9,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.IN_PROCESSING;
-import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.PROCESSED;
+import static br.com.alc.ecommerce.checkout.core.domain.sale.SaleStatus.*;
 
 @Data
 @Builder
@@ -42,5 +43,41 @@ public final class SaleOrder implements Serializable {
 
     public boolean isInProcessing() {
         return IN_PROCESSING.equals(status);
+    }
+
+    public static SaleOrder inProcessing(SaleRequest saleRequest, LocalDateTime now) {
+        return baseBuilder(saleRequest, now)
+                .status(IN_PROCESSING)
+                .build();
+    }
+
+    public static SaleOrder processed(SaleRequest saleRequest, AuthorizeSaleResponse authorizeSaleResponse, LocalDateTime now) {
+        return baseBuilder(saleRequest, now)
+                .invoiceKey(authorizeSaleResponse.getInvoiceKey())
+                .invoiceNumber(authorizeSaleResponse.getInvoiceNumber())
+                .issuanceDate(authorizeSaleResponse.getIssuanceDate())
+                .invoiceBase64(authorizeSaleResponse.getInvoiceBase64())
+                .status(PROCESSED)
+                .build();
+    }
+
+    public static SaleOrder error(SaleRequest saleRequest, String errorReason, LocalDateTime now) {
+        return baseBuilder(saleRequest, now)
+                .status(ERROR)
+                .errorReason(errorReason)
+                .build();
+    }
+
+    private static SaleOrderBuilder baseBuilder(SaleRequest saleRequest, LocalDateTime now) {
+        return SaleOrder.builder()
+                .channelCode(saleRequest.getChannelCode())
+                .companyCode(saleRequest.getCompanyCode())
+                .storeCode(saleRequest.getStoreCode())
+                .pos(saleRequest.getPos())
+                .orderNumber(saleRequest.getOrderNumber())
+                .totalValue(saleRequest.getTotalValue())
+                .freightValue(saleRequest.getFreightValue())
+                .createdDate(now)
+                .updatedDate(now);
     }
 }

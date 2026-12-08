@@ -1,9 +1,8 @@
 package br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.impl;
 
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
-
-import static java.util.Collections.singletonList;
 
 public class ContainerManagerPostgres extends AbstractContainerManager {
 
@@ -17,7 +16,6 @@ public class ContainerManagerPostgres extends AbstractContainerManager {
                 .withPassword("ecommerce_user")
                 .withReuse(false);
 
-        container.setPortBindings(singletonList(POSTGRES_PORT + ":" + POSTGRES_PORT));
         container.withExposedPorts(POSTGRES_PORT);
         return container;
     }
@@ -25,5 +23,10 @@ public class ContainerManagerPostgres extends AbstractContainerManager {
     @Override
     protected String createContainerName() {
         return "PostgreSQL";
+    }
+
+    @Override
+    public void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", ((PostgreSQLContainer<?>) getInstance())::getJdbcUrl);
     }
 }

@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 import static java.math.BigDecimal.ZERO;
 import static java.util.Collections.emptyList;
@@ -41,18 +42,18 @@ public final class SaleRequest implements Serializable {
     }
 
     public BigDecimal generateTotalItemValue() {
-        return Optional.ofNullable(items)
-                .orElse(emptyList())
-                .stream()
-                .map(ShoppingCartItem::generateTotalItemValue)
-                .reduce(ZERO, BigDecimal::add);
+        return sumValues(items, ShoppingCartItem::generateTotalItemValue);
     }
 
     public BigDecimal generateTotalPaymentValue() {
-        return Optional.ofNullable(payments)
+        return sumValues(payments, Payment::getValue);
+    }
+
+    private <T> BigDecimal sumValues(List<T> list, Function<T, BigDecimal> mapper) {
+        return Optional.ofNullable(list)
                 .orElse(emptyList())
                 .stream()
-                .map(Payment::getValue)
+                .map(mapper)
                 .reduce(ZERO, BigDecimal::add);
     }
 }

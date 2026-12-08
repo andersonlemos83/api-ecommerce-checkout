@@ -5,22 +5,24 @@ import br.com.alc.ecommerce.checkout.infrastructure.config.EcommerceCheckoutInfr
 import br.com.alc.ecommerce.checkout.infrastructure.config.RabbitConfig;
 import br.com.alc.ecommerce.checkout.infrastructure.config.WireMockConfig;
 import br.com.alc.ecommerce.checkout.infrastructure.cucumber.stepdefs.StepDefs;
-import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.ContainerManager;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.testcontainers.factory.impl.ContainerFactoryImpl;
 import br.com.alc.ecommerce.checkout.infrastructure.helper.util.ObjectMapperHelper;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.*;
 import io.cucumber.spring.CucumberContextConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.web.WebAppConfiguration;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
 
 import java.lang.reflect.Type;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @WebAppConfiguration
 @ActiveProfiles("test")
@@ -30,11 +32,21 @@ import java.util.Map;
 @ContextConfiguration(classes = {EcommerceCheckoutInfrastructureApplication.class, EcommerceCheckoutInfrastructureConfig.class, RabbitConfig.class, WireMockConfig.class})
 public class SpringContextStepDefs extends StepDefs {
 
+    @DynamicPropertySource
+    static void containerProperties(DynamicPropertyRegistry registry) {
+        var managers = new ContainerFactoryImpl().getInstances();
+        var futures = managers.stream()
+                .map(c -> CompletableFuture.runAsync(c::start))
+                .toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(futures).join();
+        managers.forEach(c -> c.registerProperties(registry));
+    }
+
     @DefaultParameterTransformer
     @DefaultDataTableEntryTransformer
     @DefaultDataTableCellTransformer
     public Object defaultTransformer(Object value, Type type) {
-        final ObjectMapper objectMapper = ObjectMapperHelper.getInstance().copy();
+        final ObjectMapper objectMapper = ObjectMapperHelper.getInstance();
         final Object handledValue = handleEmptyValues(value);
         final JavaType javaType = objectMapper.constructType(type);
         return objectMapper.convertValue(handledValue, javaType);
@@ -66,15 +78,5 @@ public class SpringContextStepDefs extends StepDefs {
     @Override
     public void initializeContext() {
         super.initializeContext();
-    }
-
-    @BeforeAll
-    public static void initializeContainers() {
-        new ContainerFactoryImpl().getInstances().forEach(ContainerManager::start);
-    }
-
-    @AfterAll
-    public static void finalizeContainers() {
-        new ContainerFactoryImpl().getInstances().forEach(ContainerManager::stop);
     }
 }
