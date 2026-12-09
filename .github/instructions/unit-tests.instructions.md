@@ -69,7 +69,7 @@ Use `core/src/test/java/br/com/alc/ecommerce/checkout/core/port/input/impl/SaleP
 ## 4. Diferenças entre Módulos nos Testes Unitários
 - **`core` (Java puro):**
   - Zero Spring, zero JPA, zero Docker. Roda em poucos segundos.
-  - `ArchitectureTest` (ArchUnit `1.4.0`) proíbe dependências de `org.springframework..`, `jakarta.persistence..` e `br.com.alc.ecommerce.checkout.infrastructure..`, mas ainda não está registrado em `UnitTests`. Até registrá-lo, a suite normal não executa essa regra; confirme a execução no relatório.
+  - `ArchitectureTest` (ArchUnit `1.4.1`) proíbe dependências de `org.springframework..`, `jakarta.persistence..` e `br.com.alc.ecommerce.checkout.infrastructure..`; a suite `AllTests` o executa. Confirme a execução no relatório. O ArchUnit `1.4.0` não suporta o bytecode Java 25.
 - **`infrastructure` vs `alternative-infrastructure`:**
   - Mantenha **paridade** de testes unitários entre os dois módulos.
   - Adapte apenas o mock específico do broker/banco:
