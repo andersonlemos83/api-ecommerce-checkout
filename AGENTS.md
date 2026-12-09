@@ -68,7 +68,7 @@ Uma feature **só é considerada concluída** quando atender **todos** os crité
 - **PowerShell:** `-Dpropriedade.com.ponto=valor` sem aspas quebra o parse do Maven. Use aspas.
 - **JDK 25:** Se `mvn` falhar com `release version 25 not supported`, aponte `JAVA_HOME` para o JDK 25 (ver `.sdkmanrc`).
 - **Logs grandes:** Use `-Dmaven.test.redirectTestOutputToFile=true`; logs completos ficam em `target/surefire-reports/*-output.txt`.
-- **ArchUnit:** `ArchitectureTest` ainda não está registrado em `UnitTests`; a execução normal não garante sua execução. Registre-o ao integrar a verificação e confira o relatório de testes.
+- **ArchUnit:** `ArchitectureTest` está registrado em `AllTests`. Use versão compatível com Java 25 (1.4.1 ou superior) e confira sua execução no relatório de testes; não permita análise vazia para contornar falhas.
 - **Golden Example:** `SaleProcessorUseCaseImpl` e `SaleProcessorUseCaseImplTest`.
 - **Exceções e lambdas:** Use `catch (Exception _)` (`java:S7467`) e method references (`java:S1612`).
 - **Manutenção:** Se alterar comandos, estrutura de módulos, instructions ou convenções, atualize este `AGENTS.md` no mesmo PR.

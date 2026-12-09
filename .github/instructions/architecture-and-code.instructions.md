@@ -19,7 +19,7 @@ O projeto separa regras de negócio da infraestrutura em 3 módulos Maven (Java 
 ```text
 infrastructure / alternative-infrastructure  ───▶  core
 ```
-- O `core` **nunca** conhece Spring (`org.springframework.*`), JPA (`jakarta.persistence.*`), brokers ou classes de `infrastructure.*`. `ArchitectureTest` verifica Spring, JPA e o pacote de infraestrutura, mas ainda não está registrado na suite; confirme sua execução. A regra não verifica explicitamente pacotes de brokers.
+- O `core` **nunca** conhece Spring (`org.springframework.*`), JPA (`jakarta.persistence.*`), brokers ou classes de `infrastructure.*`. `ArchitectureTest` verifica Spring, JPA e o pacote de infraestrutura e está registrado em `AllTests`; confirme sua execução. A regra não verifica explicitamente pacotes de brokers.
 - UseCases e Services do `core` **não levam `@Service`/`@Component`**: eles são registrados manualmente em `BeanConfiguration` com `@Lazy @Bean`.
 
 ## 2. Mapa de Pacotes e Fluxos
